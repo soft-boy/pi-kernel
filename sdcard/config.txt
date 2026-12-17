@@ -1,0 +1,8 @@
+# Boot PiKernel instead of Linux.
+arm_64bit=1
+kernel=kernel8.img
+kernel_address=0x80000
+enable_uart=1
+
+# Pi 5: boot even though this partition has no Linux device tree.
+os_check=0
