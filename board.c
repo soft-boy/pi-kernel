@@ -55,6 +55,17 @@ void board_init(void)
 void uart_init(void)
 {
     u64 u = board.uart;
+    u32 cr = mmio_read(u + UART_CR);
+
+    /* If the firmware already has the UART running (it does on the Pi 5, where
+     * it prints its own boot log at 115200), keep its baud rate: the clock
+     * feeding the UART is whatever the firmware set, not a fixed value we can
+     * assume. Just make sure receive is on too. */
+    if ((cr & 0x101) == 0x101) {
+        mmio_write(u + UART_IMSC, 0);
+        mmio_write(u + UART_CR, cr | 0x300);
+        return;
+    }
 
     mmio_write(u + UART_CR, 0);
     if (board.gpio) {                       /* GPIO 14/15 -> ALT0 (TXD0/RXD0) */
