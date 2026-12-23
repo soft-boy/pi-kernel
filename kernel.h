@@ -14,11 +14,28 @@ typedef __builtin_va_list  va_list;
 #define HZ             100          /* timer ticks per second */
 
 /* ---- CPU helpers ---- */
-#define read_sysreg(r)     ({ u64 _v; asm volatile("mrs %0, " #r : "=r"(_v)); _v; })
-#define write_sysreg(r, v) do { u64 _v = (u64)(v); asm volatile("msr " #r ", %0" : : "r"(_v)); } while (0)
+#define read_sysreg(r)                              \
+    ({                                              \
+        u64 _v;                                     \
+        asm volatile("mrs %0, " #r : "=r"(_v));     \
+        _v;                                         \
+    })
 
-static inline u32  mmio_read(u64 a)          { return *(volatile u32 *)a; }
-static inline void mmio_write(u64 a, u32 v)  { *(volatile u32 *)a = v; }
+#define write_sysreg(r, v)                          \
+    do {                                            \
+        u64 _v = (u64)(v);                          \
+        asm volatile("msr " #r ", %0" : : "r"(_v)); \
+    } while (0)
+
+static inline u32 mmio_read(u64 a)
+{
+    return *(volatile u32 *)a;
+}
+
+static inline void mmio_write(u64 a, u32 v)
+{
+    *(volatile u32 *)a = v;
+}
 
 static inline u64 irq_save(void)
 {
@@ -26,8 +43,16 @@ static inline u64 irq_save(void)
     asm volatile("msr daifset, #2");
     return f;
 }
-static inline void irq_restore(u64 f) { write_sysreg(daif, f); }
-static inline void irq_enable(void)   { asm volatile("msr daifclr, #2"); }
+
+static inline void irq_restore(u64 f)
+{
+    write_sysreg(daif, f);
+}
+
+static inline void irq_enable(void)
+{
+    asm volatile("msr daifclr, #2");
+}
 
 /* ---- board.c: which Pi we are on, UART, mailbox, power ---- */
 struct board {
