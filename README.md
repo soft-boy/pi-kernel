@@ -34,7 +34,7 @@ system, more than one core, and USB (so no USB keyboard: input is serial only).
 ## Build
 
 On an ARM64 Linux machine, `make`. From the Mac, this builds inside the
-Multipass VM `lfs` and copies `kernel8.img` back:
+Multipass VM `remarkable-wolverine` and copies `kernel8.img` back:
 
 ```bash
 ./build-in-vm.sh
